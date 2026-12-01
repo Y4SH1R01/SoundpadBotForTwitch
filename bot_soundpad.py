@@ -370,7 +370,7 @@ def _twitch_request(method: str, url: str, json_data=None, timeout: int = 5) -> 
     }
     r = HTTP_SESSION.request(method, url, headers=headers, json=json_data, timeout=timeout)
 
-    if r.status_code == 401:
+    if r.status_code == 401 and "missing scope" not in r.text.lower():
         with TOKEN_LOCK:
             if get_clean_token() == token:
                 print("\n[*] Token expirado durante operação (401). Tentando renovar...")
@@ -409,23 +409,24 @@ def _sync_timeout_user(broadcaster_id: str, target_user_id: str, duration: int, 
     """Aplica timeout em um usuário via API da Twitch (requer escopo moderator:manage:banned_users)."""
     if not target_user_id or target_user_id == broadcaster_id or duration <= 0:
         return
-    url = f"https://api.twitch.tv/helix/moderator/bans?broadcaster_id={broadcaster_id}&moderator_id={broadcaster_id}"
+    url = f"https://api.twitch.tv/helix/moderation/bans?broadcaster_id={broadcaster_id}&moderator_id={broadcaster_id}"
+    safe_duration = max(1, min(int(duration), 1209600))
     body = {
         "data": {
-            "user_id": target_user_id,
-            "duration": duration,
-            "reason": reason
+            "user_id": str(target_user_id),
+            "duration": safe_duration,
+            "reason": str(reason)[:500]
         }
     }
     try:
         r = _twitch_request("POST", url, json_data=body, timeout=5)
         if r.status_code in (200, 204):
-            print(f"[Twitch] Timeout de {duration}s aplicado com sucesso no viewer ID {target_user_id}!")
-        elif r.status_code == 400 and "moderator" in r.text.lower():
+            print(f"[Twitch] Timeout de {safe_duration}s aplicado com sucesso no viewer ID {target_user_id}!")
+        elif r.status_code == 400 and ("moderator" in r.text.lower() or "may not be" in r.text.lower()):
             KNOWN_MOD_IDS.add(target_user_id)
-            print(f"[Twitch] Viewer ID {target_user_id} é moderador (imune a timeout).")
-        elif r.status_code == 403:
-            print("[!] Falha no timeout (403): O token precisa do escopo 'moderator:manage:banned_users'!")
+            print(f"[Twitch] Viewer ID {target_user_id} não pode receber timeout (imune/mod).")
+        elif r.status_code in (401, 403):
+            print(f"[!] Falha no timeout ({r.status_code}): O token precisa do escopo 'moderator:manage:banned_users'!")
         else:
             print(f"[!] Falha ao aplicar timeout ({r.status_code}): {r.text}")
     except Exception as e:
@@ -1163,6 +1164,10 @@ def get_broadcaster_id():
     token_client_id = val_data.get("client_id")
     user_id = val_data.get("user_id")
     login = val_data.get("login")
+    token_scopes = set(val_data.get("scopes") or [])
+
+    if ROULETTE_TIMEOUT_SECONDS > 0 and "moderator:manage:banned_users" not in token_scopes:
+        print("[!] AVISO: O token atual não possui o escopo 'moderator:manage:banned_users'. O timeout da Roleta Russa não funcionará!")
 
     global CLIENT_ID
     if token_client_id and CLIENT_ID != token_client_id:
