@@ -1,7 +1,7 @@
 <div align="center">
 
 # SoundpadBotForTwitch
-[![Versão](https://img.shields.io/badge/Versão-1.2-brightgreen)]()
+[![Versão](https://img.shields.io/badge/Versão-1.2a-brightgreen)]()
 [![Licença](https://img.shields.io/badge/Licença-GPL--3.0-blue)]()
 [![Status](https://img.shields.io/badge/Status-Ativo-success)]()
 
@@ -129,9 +129,9 @@ pip install websockets requests pillow
 **Desenvolvido por Mateus ([Y4SH1R01](https://github.com/Y4SH1R01)) com ajuda de:**
 * Versão 1.0 e 1.0.1: Gemini-3.8-Flash.
 * Versão 1.1: Gemini-3.8-Flash.
-* Versão 1.2: Gemini-4-Hydrogen.
+* Versão 1.2-1.2a: Gemini-4-Hydrogen.
 
-**Última atualização:** 25 de novembro de 2026.
+**Última atualização:** 1° de Dezembro de 2026.
 
 ---
 
@@ -253,9 +253,9 @@ pip install websockets requests pillow
 **Dev'd by Mateus ([Y4SH1R01](https://github.com/Y4SH1R01)) with the help of:**
 * Version 1.0 & 1.0.1: Gemini-3.8-Flash.
 * Version 1.1: Gemini-3.8-Flash.
-* Version 1.2: Gemini-4-Hydrogen.
+* Version 1.2-1.2a: Gemini-4-Hydrogen.
 
-**Last updated:** November 25, 2026.
+**Last updated:** December 1, 2026.
 
 ---
 
